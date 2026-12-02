@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib.util
+import sys
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -10,8 +12,19 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from . import feature_engineering as _feature_engineering_module
 from .explainer import ESIExplainer
 from .feature_engineering import ESIFeatureEngineer
+
+
+def _ensure_legacy_pickle_aliases() -> None:
+    """Map legacy training module paths when the untracked training folder is absent."""
+    if importlib.util.find_spec("ESI_classification_model") is not None:
+        return
+    import src.ml as ml_pkg
+
+    sys.modules.setdefault("ESI_classification_model", ml_pkg)
+    sys.modules.setdefault("ESI_classification_model.feature_engineering", _feature_engineering_module)
 
 DEFAULT_ARTIFACT_PATH = Path(__file__).parent / "artifacts" / "esi_lgbm_model.joblib"
 FALLBACK_ARTIFACT_PATH = Path("ESI_classification_model/artifacts/esi_lgbm_model.joblib")
@@ -42,6 +55,7 @@ class ESITriagePipeline:
                 "Ensure artifacts are placed in src/ml/artifacts/ or ESI_classification_model/artifacts/."
             )
 
+        _ensure_legacy_pickle_aliases()
         bundle = joblib.load(self.artifact_path)
         self.model = bundle["model"]
         self.engineer = bundle["engineer"]

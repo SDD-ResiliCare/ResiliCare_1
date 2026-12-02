@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     app_name: str = "ResiliCare API"
     api_v1_prefix: str = "/api/v1"
     database_url: str = "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres"
+    database_disable_prepared_statements: bool = False
     supabase_url: str = "http://127.0.0.1:54321"
     supabase_anon_key: str = ""
     supabase_service_role_key: str = ""

@@ -9,6 +9,7 @@ The clinical engine supports safety ceilings, uncertainty-aware senior review, a
 
 - Requirements
 - Installation
+- Container & cloud deployment
 - Configuration
 - Troubleshooting & FAQ
 - Maintainers
@@ -48,6 +49,11 @@ This project requires the following software:
    ```
 
 The configured entrypoint is `src.main:app`. Development OpenAPI documentation is available at `http://127.0.0.1:8000/docs`; production disables interactive docs by default.
+
+
+## Container & cloud deployment
+
+Docker Compose (`compose.yaml`), backend (`Dockerfile`), frontend (`frontend/Dockerfile`, `frontend/vercel.json`), and step-by-step Supabase + Azure Container Apps + Vercel instructions are documented in [`DEPLOY.md`](DEPLOY.md).
 
 
 ## Configuration

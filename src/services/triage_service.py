@@ -3,6 +3,7 @@
 import hashlib
 import json
 from datetime import UTC, datetime
+from functools import lru_cache
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -36,6 +37,12 @@ from src.schemas.triage import (
 from src.services.clinical_overview_service import build_triage_overview
 
 
+@lru_cache(maxsize=1)
+def _get_shared_ml_pipeline() -> ESITriagePipeline:
+    """Cache the serialized LightGBM bundle once per worker process."""
+    return ESITriagePipeline()
+
+
 class TriageService:
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -45,7 +52,7 @@ class TriageService:
 
     def _get_ml_pipeline(self) -> ESITriagePipeline:
         if self._ml_pipeline is None:
-            self._ml_pipeline = ESITriagePipeline()
+            self._ml_pipeline = _get_shared_ml_pipeline()
         return self._ml_pipeline
 
     async def create_questionnaire(self, payload: QuestionnaireCreate) -> Questionnaire:
